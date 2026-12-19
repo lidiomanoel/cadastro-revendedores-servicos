@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cadastro de revendedores de serviços</title>
+<meta name="claude:search" content="Protótipo de portal de cadastro de revendedores de serviços com aprovação manual. A empresa parceira informa especialidades, área de atendimento e equipe, preenche um formulário em etapas, envia documentos e acompanha o status pelo protocolo; a equipe interna analisa, aprova, reprova ou pede ajustes num painel. Visual escuro em azul profundo com azul elétrico e roxo, tipografia Montserrat.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%230EA5FF'/%3E%3Cstop offset='.52' stop-color='%23315BFF'/%3E%3Cstop offset='1' stop-color='%238B5CF6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M42 22H66V111L132 148L119 170L42 126Z' fill='url(%23g)'/%3E%3Cpath d='M82 58L111 76L141 57Q160 46 160 68V132H137V88L111 104L82 86Z' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0B1026;--deep:#080C1E;--panel:#121A3A;--panel2:#18224A;--line:#27346A;--field:#0D1430;--ink:#F1F5FF;--mute:#A9B4D0;--grey:#CBD5E1;--blue:#0EA5FF;--roxo:#8B5CF6;--lilas:#B9A3FB;--amber:#F5B544;--green:#34D399;--red:#FB7185}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Montserrat,Arial,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--blue)}
+h1,h2,h3{line-height:1.1;margin:0}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.scroll{overflow-x:auto}
+
+/* topo */
+.top{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;padding:12px max(4vw,16px);background:rgba(8,12,30,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.logo svg{width:38px;height:38px;flex:none}
+.logo b{display:block;font-weight:800;font-size:19px;letter-spacing:.04em;line-height:1}
+.logo small{display:block;font-weight:700;font-size:10px;letter-spacing:.55em;line-height:1.6;background:linear-gradient(90deg,var(--blue),var(--roxo));-webkit-background-clip:text;background-clip:text;color:transparent}
+.portal{color:var(--mute);font-weight:500;font-size:14px;padding-left:16px;border-left:1px solid var(--line)}
+.top nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto}
+.top nav a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;color:var(--mute);text-decoration:none;font-weight:600;font-size:15px}
+.top nav a:hover{color:var(--ink);background:var(--panel)}
+.top nav a[aria-current]{color:var(--ink);background:var(--panel2)}
+.proto{font-size:13px;font-weight:600;color:var(--amber);border:1px solid color-mix(in srgb,var(--amber) 45%,transparent);border-radius:99px;padding:3px 10px}
+@media(max-width:760px){.portal{display:none}.top nav{order:3;width:100%;margin-left:0}}
+
+main{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px) 64px}
+[data-view]{display:none}
+[data-view].on{display:block}
+
+/* cadastro */
+.cad{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:920px){.cad{grid-template-columns:minmax(0,1fr)}}
+.hero{position:relative;border-radius:20px;padding:clamp(24px,3vw,36px);background-color:var(--deep);background-size:220px 180px;border:1px solid var(--line);overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto -30% -40% auto;width:80%;aspect-ratio:1;background:radial-gradient(closest-side,rgba(14,165,255,.22),transparent);pointer-events:none}
+.hero>*{position:relative;z-index:1}
+.hero h1{font-size:clamp(32px,4.2vw,48px);font-weight:800;line-height:1.05}
+.hero p{color:var(--grey);max-width:44ch;margin:14px 0 26px}
+.passos{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.passos button{width:100%;display:flex;gap:14px;align-items:center;text-align:left;background:none;border:0;border-radius:12px;padding:8px 10px;min-height:52px;cursor:pointer;color:var(--mute)}
+.passos button:disabled{cursor:default}
+.passos button:not(:disabled):hover{background:rgba(255,255,255,.04)}
+.passos .n{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:2px solid var(--line);font-weight:700;font-size:14px}
+.passos .tx b{display:block;color:var(--ink);font-weight:600;font-size:15px}
+.passos .tx span{font-size:13px}
+.passos .feito .n{background:var(--blue);border-color:var(--blue);color:#06101F}
+.passos .atual .n{border-color:var(--blue);color:var(--blue)}
+.passos .atual{background:rgba(14,165,255,.08)}
+@media(max-width:920px){.passos .tx span{display:none}.passos{grid-template-columns:repeat(5,minmax(0,1fr))}.passos button{flex-direction:column;gap:4px;text-align:center;padding:6px 2px}.passos .tx b{font-size:12px}}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(20px,3vw,32px)}
+.card-h{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-start;margin-bottom:22px}
+.card-h h2{font-size:clamp(22px,2.4vw,28px);font-weight:700}
+.card-h p{margin:6px 0 0;color:var(--mute);font-size:15px}
+.kick{font-size:13px;font-weight:600;color:var(--blue);margin-bottom:6px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 20px}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}}
+.fld{display:flex;flex-direction:column;gap:7px}
+.fld.w{grid-column:1/-1}
+.fld>label:not(.opt),.lbl{font-weight:600;font-size:14px;color:var(--grey);margin:0}
+.fld i{color:var(--blue);font-style:normal}
+.fld small{color:var(--mute);font-size:13px}
+input[type=text],input[type=email],input[type=date],input[type=search],select,textarea{width:100%;min-height:48px;padding:11px 14px;font-size:16px;background:var(--field);border:1px solid var(--line);border-radius:10px;color:var(--ink)}
+textarea{min-height:96px;resize:vertical}
+input::placeholder,textarea::placeholder{color:#6F7BA0}
+input:hover,select:hover,textarea:hover{border-color:#3A4A86}
+.fld.bad input,.fld.bad select,.fld.bad textarea,.fld.bad .opts{border-color:var(--red)}
+.err{color:var(--red);font-size:13px;font-style:normal;min-height:0}
+.err:empty{display:none}
+.opts{display:flex;flex-wrap:wrap;gap:8px;border:1px solid transparent;border-radius:12px}
+.opt{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:var(--field);cursor:pointer;font-size:15px}
+.opt:has(input:checked){border-color:var(--blue);background:rgba(14,165,255,.1)}
+.opt input{accent-color:var(--blue);width:18px;height:18px;margin:0;flex:none}
+.aceite{width:100%;align-items:flex-start}
+.file{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px;border:1px dashed #3A4A86;border-radius:12px;background:var(--field)}
+.file input{font-size:14px;color:var(--mute);max-width:100%}
+.file input::file-selector-button{font:600 14px Montserrat,Arial,sans-serif;min-height:40px;padding:0 14px;margin-right:10px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer}
+.files{font-size:13px;color:var(--green)}
+.files:empty{display:none}
+.acoes{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:10px;border:1px solid transparent;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;background:var(--panel2);color:var(--ink)}
+.btn:hover{filter:brightness(1.12)}
+.btn.pri{background:var(--blue);color:#06101F}
+.btn.ok{background:var(--green);color:#06101F}
+.btn.warn{background:transparent;border-color:var(--amber);color:var(--amber)}
+.btn.bad{background:transparent;border-color:var(--red);color:var(--red)}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--grey)}
+.btn.sm{min-height:40px;padding:0 14px;font-size:14px}
+.rev{display:grid;gap:14px}
+.rev section{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--field)}
+.rev header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.rev h3{font-size:16px;font-weight:700}
+dl.kv{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:6px 16px;margin:0;font-size:15px}
+dl.kv dt{color:var(--mute)}
+dl.kv dd{margin:0;overflow-wrap:anywhere}
+@media(max-width:520px){dl.kv{grid-template-columns:minmax(0,1fr)}dl.kv dd{margin-bottom:6px}}
+.ok-box{text-align:center;padding:clamp(16px,4vw,40px) 0}
+.ok-box .sel{width:72px;height:72px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;background:rgba(52,211,153,.14);color:var(--green)}
+.ok-box h2{font-size:clamp(26px,3vw,34px);font-weight:800}
+.ok-box p{color:var(--grey);max-width:48ch;margin:12px auto}
+.protocolo{display:inline-block;margin:10px 0 22px;padding:12px 22px;border-radius:12px;background:var(--field);border:1px solid var(--line);font-size:clamp(22px,3vw,28px);font-weight:800;letter-spacing:.04em;color:var(--blue)}
+.ok-box .acoes{justify-content:center;border:0;margin-top:6px}
+
+/* status */
+.badge{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:13px;font-weight:700;padding:4px 10px;border-radius:99px;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
+.badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.s-novo{--c:var(--grey)}.s-analise{--c:var(--lilas)}.s-pendencia{--c:var(--amber)}.s-aprovado{--c:var(--green)}.s-reprovado{--c:var(--red)}
+
+.acomp{max-width:760px;margin:0 auto}
+.acomp h1,.painel h1{font-size:clamp(30px,3.6vw,42px);font-weight:800}
+.lead{color:var(--grey);margin:10px 0 24px}
+.busca{display:flex;gap:10px;flex-wrap:wrap}
+.busca input{flex:1 1 240px}
+.ex{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 0;font-size:14px;color:var(--mute)}
+.chip{min-height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--grey);font-weight:600;font-size:13px;cursor:pointer}
+.chip:hover{border-color:var(--blue)}
+.res{margin-top:24px}
+.trilha{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:26px 0 8px;position:relative}
+.trilha div{position:relative;text-align:center;font-size:14px;color:var(--mute);padding-top:30px}
+.trilha div::before{content:"";position:absolute;top:8px;left:50%;transform:translateX(-50%);width:18px;height:18px;border-radius:50%;background:var(--panel);border:3px solid var(--line);z-index:1}
+.trilha div::after{content:"";position:absolute;top:15px;left:-50%;width:100%;height:4px;background:var(--line)}
+.trilha div:first-child::after{display:none}
+.trilha b{display:block;color:var(--ink);font-weight:600}
+.trilha .f::before{background:var(--c,var(--blue));border-color:var(--c,var(--blue))}
+.trilha .f::after{background:var(--c,var(--blue))}
+.aviso{margin-top:20px;padding:16px 18px;border-radius:14px;border:1px solid color-mix(in srgb,var(--c) 50%,transparent);background:color-mix(in srgb,var(--c) 9%,transparent)}
+.aviso h3{font-size:16px;color:var(--c);margin-bottom:6px}
+.aviso p{margin:6px 0}
+.cod{font-size:22px;font-weight:800;color:var(--green)}
+
+/* painel */
+.painel-h{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end;margin-bottom:22px}
+.painel-h .lead{margin:8px 0 0}
+.filtros{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.filtros button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--grey);font-weight:600;font-size:14px;cursor:pointer}
+.filtros button b{font-size:18px;color:var(--ink)}
+.filtros button[aria-pressed=true]{border-color:var(--blue);background:rgba(14,165,255,.12);color:var(--ink)}
+.ferr{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.ferr input{flex:1 1 260px}
+.tab{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;font-weight:600;color:var(--mute);padding:12px 16px;border-bottom:1px solid var(--line);background:var(--panel2)}
+td{padding:14px 16px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:rgba(14,165,255,.06)}
+tbody tr:last-child td{border-bottom:0}
+td .sub{display:block;color:var(--mute);font-size:13px}
+td.pr{font-weight:700;color:var(--blue);white-space:nowrap}
+.vazio{padding:40px 20px;text-align:center;color:var(--mute)}
+.nota{font-size:13px;color:var(--mute);margin-top:12px}
+
+.fundo{position:fixed;inset:0;background:rgba(3,6,18,.6);z-index:20}
+.gaveta{position:fixed;top:0;right:0;bottom:0;width:min(640px,100%);z-index:21;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column}
+.fundo[hidden],.gaveta[hidden]{display:none}
+.g-h{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:20px 22px;border-bottom:1px solid var(--line)}
+.g-h h2{font-size:22px;font-weight:800}
+.g-h p{margin:6px 0 0;color:var(--mute);font-size:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.x{flex:none;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--ink);font-size:22px;cursor:pointer}
+.g-b{flex:1;overflow:auto;padding:20px 22px;display:grid;gap:22px;align-content:start}
+.g-b h3{font-size:15px;font-weight:700;margin-bottom:10px;color:var(--grey)}
+.g-f{display:flex;flex-wrap:wrap;gap:10px;padding:16px 22px;border-top:1px solid var(--line);background:var(--panel2)}
+.chk{display:grid;gap:6px}
+.chk label{display:flex;gap:10px;align-items:center;min-height:40px;font-size:15px;cursor:pointer}
+.chk input{accent-color:var(--green);width:18px;height:18px}
+.docs{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.docs li{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:10px;background:var(--field);border:1px solid var(--line);font-size:14px}
+.docs li span{color:var(--mute)}
+.docs li.falta span{color:var(--amber)}
+.hist{list-style:none;margin:0;padding:0 0 0 18px;border-left:2px solid var(--line);display:grid;gap:14px}
+.hist li{position:relative;font-size:14px}
+.hist li::before{content:"";position:absolute;left:-25px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--c,var(--grey))}
+.hist time{display:block;color:var(--mute);font-size:13px}
+.hist q{display:block;margin-top:4px;padding:8px 12px;border-radius:8px;background:var(--field);color:var(--grey);quotes:none}
+
+dialog{width:min(520px,calc(100% - 32px));background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:24px}
+dialog::backdrop{background:rgba(3,6,18,.7)}
+dialog h3{font-size:20px;margin-bottom:8px}
+dialog p{color:var(--grey);margin:0 0 14px}
+dialog .acoes{margin-top:18px;padding-top:0;border:0;justify-content:flex-end}
+#dlg-w{color:var(--amber);font-size:14px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:40;background:var(--ink);color:#06101F;font-weight:600;padding:12px 18px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:calc(100% - 32px)}
+#toast[hidden]{display:none}
+footer{border-top:1px solid var(--line);padding:20px max(4vw,16px);color:var(--mute);font-size:13px;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
+
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 16px;padding-inline-start:calc(16px + 7em);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#cadastro" aria-label="LIDMAY TECH">
+    <svg viewBox="30 15 140 165" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0EA5FF"/><stop offset=".52" stop-color="#315BFF"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient></defs><path d="M42 22H66V111L132 148L119 170L42 126Z" fill="url(#lg)"/><path d="M82 58L111 76L141 57Q160 46 160 68V132H137V88L111 104L82 86Z" fill="url(#lg)"/></svg>
+    <span><b>LIDMAY</b><small>TECH</small></span>
+  </a>
+  <span class="portal" id="t-portal">Portal de revendedores de serviços</span>
+  <nav aria-label="Telas do protótipo">
+    <a href="#cadastro" data-nav="cadastro">Cadastro</a>
+    <a href="#acompanhar" data-nav="acompanhar">Acompanhar</a>
+    <a href="#painel" data-nav="painel">Painel de aprovação</a>
+  </nav>
+  <span class="proto">Protótipo</span>
+</header>
+
+<main>
+  <section data-view="cadastro">
+    <div class="cad">
+      <aside class="hero" id="hero">
+        <h1 id="t-h1">Revenda nossos serviços</h1>
+        <p id="t-intro"></p>
+        <ol class="passos" id="passos"></ol>
+      </aside>
+      <form class="card" id="form" novalidate></form>
+    </div>
+  </section>
+
+  <section data-view="acompanhar">
+    <div class="acomp">
+      <h1>Acompanhe seu cadastro</h1>
+      <p class="lead">Digite o número de protocolo que você recebeu ao enviar o cadastro, ou o CNPJ da empresa.</p>
+      <form class="busca" id="f-busca">
+        <input type="search" id="q-prot" placeholder="Ex.: SRV-2026-0025 ou 00.000.000/0000-00" aria-label="Protocolo ou CNPJ" autocomplete="off">
+        <button class="btn pri" type="submit">Consultar</button>
+      </form>
+      <div class="ex" id="exemplos"></div>
+      <div class="res" id="res"></div>
+    </div>
+  </section>
+
+  <section data-view="painel">
+    <div class="painel">
+      <div class="painel-h">
+        <div>
+          <h1>Solicitações de cadastro</h1>
+          <p class="lead">Analise cada solicitação, confira os documentos e decida: aprovar, pedir ajuste ou reprovar.</p>
+        </div>
+        <button class="btn ghost sm" type="button" id="b-reset">Restaurar dados de exemplo</button>
+      </div>
+      <div class="filtros" id="filtros"></div>
+      <div class="ferr"><input type="search" id="q-adm" placeholder="Buscar por empresa, protocolo, CNPJ ou cidade" aria-label="Buscar solicitações" autocomplete="off"></div>
+      <div class="tab scroll"><table class="stack" id="lista"><thead><tr><th>Protocolo</th><th>Empresa</th><th>Enviado em</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+      <p class="nota">Empresas, CNPJs e contatos são dados de exemplo. As alterações ficam salvas só neste navegador.</p>
+    </div>
+  </section>
+</main>
+
+<footer><span>LIDMAY TECH · Protótipo para validação com o cliente</span><span id="t-rodape">Sem integração real: e-mails e notificações são simulados.</span></footer>
+
+<div class="fundo" id="fundo" hidden></div>
+<aside class="gaveta" id="gaveta" hidden aria-label="Detalhe da solicitação"></aside>
+
+<dialog id="dlg">
+  <form method="dialog" id="dlg-f">
+    <h3 id="dlg-t"></h3>
+    <p id="dlg-p"></p>
+    <div class="fld" id="dlg-campo">
+      <label for="dlg-m" id="dlg-l">Motivo</label>
+      <textarea id="dlg-m"></textarea>
+      <em class="err" id="dlg-e"></em>
+    </div>
+    <p id="dlg-w"></p>
+    <div class="acoes">
+      <button class="btn ghost" value="cancel" formnovalidate>Cancelar</button>
+      <button class="btn pri" value="ok" id="dlg-ok">Confirmar</button>
+    </div>
+  </form>
+</dialog>
+<div id="toast" role="status" hidden></div>
+
+<script>
+{
+/* CONFIG:INICIO — tudo o que muda entre as versões (produto x serviço) fica neste bloco */
+const CFG = {
+  tipo: 'servico',
+  portal: 'Portal de revendedores de serviços',
+  h1: 'Revenda nossos serviços',
+  intro: 'Cadastre sua empresa para vender, indicar ou executar nossos serviços na sua região. Cada solicitação é analisada pela nossa equipe, e você acompanha o andamento pelo número de protocolo.',
+  prefixo: 'SRV',
+  codPrefixo: 'PS',
+  ie: 'Inscrição municipal',
+  atuacao: {
+    t: 'Atuação e capacidade', d: 'O que sua empresa faz e onde atende',
+    campos: [
+      {id:'modelo', l:'Como pretende atuar', t:'radio', r:1, w:1, o:['Vender / indicar o serviço (comissão)','Executar o serviço (credenciado)','Vender e executar']},
+      {id:'especialidades', l:'Especialidades', t:'checks', r:1, w:1, o:['Instalação','Manutenção','Suporte técnico','Consultoria','Treinamento']},
+      {id:'cobertura', l:'Cidades ou regiões atendidas', t:'text', r:1, ph:'Ex.: Recife e Região Metropolitana'},
+      {id:'raio', l:'Raio de atendimento', t:'select', o:['Até 20 km','Até 50 km','Até 100 km','Estado inteiro','Remoto / online']},
+      {id:'equipe', l:'Profissionais na equipe', t:'select', r:1, o:['Só eu','2 a 5','6 a 20','Mais de 20']},
+      {id:'experiencia', l:'Experiência na área', t:'select', r:1, o:['Menos de 1 ano','1 a 3 anos','3 a 10 anos','Mais de 10 anos']},
+      {id:'seguro', l:'Possui seguro de responsabilidade civil?', t:'radio', w:1, o:['Sim','Não','Em contratação']},
+      {id:'certificacoes', l:'Certificações, registros ou cursos', t:'area', w:1, ph:'Ex.: NR-10, registro no CREA, certificações de fabricante'},
+      {id:'portfolio', l:'Portfólio ou referências', t:'text', w:1, ph:'Link para site, Instagram ou clientes atendidos'}
+    ]
+  },
+  docs: [
+    {id:'d_contrato', l:'Contrato social ou CCMEI', r:1, f:'contrato-social.pdf'},
+    {id:'d_cnpj', l:'Cartão CNPJ', r:1, f:'cartao-cnpj.pdf'},
+    {id:'d_end', l:'Comprovante de endereço da empresa', r:1, f:'comprovante-endereco.pdf'},
+    {id:'d_cert', l:'Certificados técnicos da equipe', f:'certificados.pdf'},
+    {id:'d_neg', l:'Certidões negativas (federal, estadual, municipal)', f:'certidoes-negativas.pdf'}
+  ],
+  termos: 'Li e aceito os termos do programa de revendedores de serviços.',
+  checklist: ['CNPJ ativo e CNAE compatível com o serviço','Certificações e registros conferidos','Referências ou portfólio verificados','Região com demanda e sem conflito de área','Certidões negativas em dia'],
+  extra: 'especialidades',
+  aprovadoMsg: 'Bem-vindo à rede de parceiros. Você vai receber por e-mail o acesso ao material de vendas, à tabela de comissões e ao canal de ordens de serviço.',
+  exemplo: {cnpj:'45.678.901/0001-23', razao:'Conecta Soluções Técnicas Ltda', fantasia:'Conecta Técnica', ie:'987654-3', fundacao:'2018-08-20', porte:'ME (Microempresa)', site:'conectatecnica.exemplo',
+    nome:'Rafael Barbosa', cpf:'987.654.321-00', cargo:'Diretor técnico', email:'rafael@conectatecnica.exemplo', tel:'(81) 95555-0177', cep:'51020-000', cidade:'Recife', uf:'PE', endereco:'Av. Boa Viagem, 800, Boa Viagem',
+    modelo:'Vender e executar', especialidades:['Instalação','Manutenção','Suporte técnico'], cobertura:'Recife, Olinda, Jaboatão e Paulista', raio:'Até 50 km', equipe:'6 a 20', experiencia:'3 a 10 anos', seguro:'Sim', certificacoes:'NR-10 e NR-35 para toda a equipe técnica.', portfolio:'@conectatecnica',
+    d_contrato:['contrato-social.pdf'], d_cnpj:['cartao-cnpj.pdf'], d_end:['conta-de-agua.pdf'], d_cert:['certificados-nr10-nr35.pdf'], termos:true, lgpd:true},
+  seed: [
+    {p:'0029', st:'novo', dias:.3, v:{razao:'Fix Rápido Manutenção ME', fantasia:'Fix Rápido', cnpj:'31.442.876/0001-05', cidade:'Recife', uf:'PE', nome:'Bruno Lacerda', modelo:'Executar o serviço (credenciado)', especialidades:['Manutenção','Instalação'], cobertura:'Recife e Olinda', equipe:'2 a 5', experiencia:'3 a 10 anos'}},
+    {p:'0028', st:'novo', dias:1.1, v:{razao:'Ana Cláudia Consultoria MEI', fantasia:'AC Consultoria', cnpj:'52.019.334/0001-80', cidade:'Campina Grande', uf:'PB', nome:'Ana Cláudia Pires', modelo:'Vender / indicar o serviço (comissão)', especialidades:['Consultoria'], cobertura:'Campina Grande e região', equipe:'Só eu', experiencia:'1 a 3 anos'}},
+    {p:'0027', st:'analise', dias:1.9, v:{razao:'Rede Sul Instalações Ltda', fantasia:'Rede Sul', cnpj:'19.783.205/0001-61', cidade:'Jaboatão dos Guararapes', uf:'PE', nome:'Thiago Moura', modelo:'Vender e executar', especialidades:['Instalação','Suporte técnico'], cobertura:'Região Metropolitana do Recife', equipe:'6 a 20', experiencia:'Mais de 10 anos'}},
+    {p:'0025', st:'pendencia', dias:3.4, m:'Envie os certificados NR-10 dos técnicos que vão executar as instalações.', v:{razao:'Volt Serviços Elétricos Ltda', fantasia:'Volt Serviços', cnpj:'27.651.098/0001-42', cidade:'Maceió', uf:'AL', nome:'Larissa Queiroz', modelo:'Executar o serviço (credenciado)', especialidades:['Instalação','Manutenção'], cobertura:'Maceió e litoral norte', equipe:'2 a 5', experiencia:'3 a 10 anos'}},
+    {p:'0024', st:'aprovado', dias:4.8, v:{razao:'Suporte Total TI Ltda', fantasia:'Suporte Total', cnpj:'14.230.567/0001-19', cidade:'Recife', uf:'PE', nome:'Gustavo Prado', modelo:'Vender e executar', especialidades:['Suporte técnico','Treinamento'], cobertura:'Recife (presencial) e todo o Nordeste (remoto)', equipe:'6 a 20', experiencia:'Mais de 10 anos'}},
+    {p:'0022', st:'reprovado', dias:6.2, m:'A empresa não tem profissionais com certificação para o tipo de instalação exigido.', v:{razao:'Faz Tudo Reparos MEI', fantasia:'Faz Tudo', cnpj:'48.906.112/0001-77', cidade:'Natal', uf:'RN', nome:'Edson Ribeiro', modelo:'Executar o serviço (credenciado)', especialidades:['Manutenção'], cobertura:'Natal', equipe:'Só eu', experiencia:'Menos de 1 ano'}},
+    {p:'0021', st:'aprovado', dias:8.1, v:{razao:'Nordeste Treinamentos Ltda', fantasia:'NE Treinamentos', cnpj:'23.587.640/0001-58', cidade:'Fortaleza', uf:'CE', nome:'Camila Freitas', modelo:'Vender / indicar o serviço (comissão)', especialidades:['Treinamento','Consultoria'], cobertura:'Fortaleza e região', equipe:'2 a 5', experiencia:'3 a 10 anos'}},
+    {p:'0019', st:'analise', dias:9.5, v:{razao:'Clima Certo Refrigeração Ltda', fantasia:'Clima Certo', cnpj:'36.172.459/0001-03', cidade:'Caruaru', uf:'PE', nome:'Rodrigo Vasconcelos', modelo:'Vender e executar', especialidades:['Instalação','Manutenção'], cobertura:'Agreste pernambucano', equipe:'6 a 20', experiencia:'Mais de 10 anos'}}
+  ]
+};
+/* CONFIG:FIM */
+
+const UFS='AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
+const ST={novo:'Aguardando análise',analise:'Em análise',pendencia:'Pendência',aprovado:'Aprovado',reprovado:'Reprovado'};
+const HTX={novo:'Cadastro enviado pelo revendedor',analise:'Análise iniciada pela equipe',pendencia:'Ajuste solicitado ao revendedor · notificação por e-mail (simulada)',aprovado:'Cadastro aprovado · boas-vindas enviadas por e-mail (simulado)',reprovado:'Cadastro reprovado · revendedor notificado por e-mail (simulado)'};
+const DAY=864e5, ANO=new Date().getFullYear();
+const KEY='lidmay-'+CFG.tipo+'-v1', KEYD=KEY+'-rascunho';
+
+const PASSOS=[
+  {t:'Empresa', d:'Dados cadastrais da empresa', campos:[
+    {id:'cnpj', l:'CNPJ', t:'text', r:1, m:'cnpj', ph:'00.000.000/0000-00'},
+    {id:'ie', l:CFG.ie, t:'text', ph:'Se houver'},
+    {id:'razao', l:'Razão social', t:'text', r:1, w:1},
+    {id:'fantasia', l:'Nome fantasia', t:'text'},
+    {id:'fundacao', l:'Data de abertura', t:'date'},
+    {id:'porte', l:'Porte da empresa', t:'select', r:1, o:['MEI','ME (Microempresa)','EPP (Pequeno porte)','Médio porte','Grande porte']},
+    {id:'site', l:'Site ou rede social', t:'text', ph:'Opcional'}
+  ]},
+  {t:'Contato', d:'Responsável e endereço', campos:[
+    {id:'nome', l:'Nome do responsável', t:'text', r:1},
+    {id:'cpf', l:'CPF do responsável', t:'text', r:1, m:'cpf', ph:'000.000.000-00'},
+    {id:'cargo', l:'Cargo', t:'text'},
+    {id:'email', l:'E-mail', t:'email', r:1, ph:'nome@empresa.com.br'},
+    {id:'tel', l:'Telefone / WhatsApp', t:'text', r:1, m:'tel', ph:'(00) 00000-0000'},
+    {id:'cep', l:'CEP', t:'text', m:'cep', ph:'00000-000'},
+    {id:'cidade', l:'Cidade', t:'text', r:1},
+    {id:'uf', l:'Estado', t:'select', r:1, o:UFS},
+    {id:'endereco', l:'Endereço', t:'text', w:1, ph:'Rua, número, bairro'}
+  ]},
+  CFG.atuacao,
+  {t:'Documentos', d:'Arquivos e aceite dos termos', campos:[
+    ...CFG.docs.map(x=>({...x, t:'file', w:1})),
+    {id:'termos', l:CFG.termos, t:'aceite', r:1, w:1},
+    {id:'lgpd', l:'Autorizo o uso dos meus dados para análise deste cadastro, conforme a LGPD.', t:'aceite', r:1, w:1}
+  ]},
+  {t:'Revisão', d:'Confira e envie', campos:[]}
+];
+const FLD={}; PASSOS.forEach(p=>p.campos.forEach(f=>FLD[f.id]=f));
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dig=s=>String(s||'').replace(/\D/g,'');
+const fmt=t=>new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const fmtD=t=>new Date(t).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'});
+const val=v=>Array.isArray(v)?(v.length?v.join(', '):'—'):v===true?'Sim':(v===''||v==null||v===false)?'—':(/^\d{4}-\d\d-\d\d$/.test(v)?v.split('-').reverse().join('/'):v);
+const MASK={
+  cnpj:d=>d.slice(0,14).replace(/^(\d{2})(\d)/,'$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/,'$1.$2.$3').replace(/\.(\d{3})(\d)/,'.$1/$2').replace(/(\d{4})(\d)/,'$1-$2'),
+  cpf:d=>d.slice(0,11).replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2'),
+  tel:d=>{d=d.slice(0,11);return d.length<3?d:d.length<7?`(${d.slice(0,2)}) ${d.slice(2)}`:d.length<11?`(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`:`(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`},
+  cep:d=>d.slice(0,8).replace(/(\d{5})(\d)/,'$1-$2')
+};
+const MIN={cnpj:14,cpf:11,tel:10,cep:8};
+
+/* ---------- dados ---------- */
+function build(s){
+  const now=Date.now(), t0=now-s.dias*DAY;
+  const v={fantasia:'', ie:'', porte:'ME (Microempresa)', cargo:'Sócio(a)', cpf:'000.000.000-00',
+    email:(s.v.nome||'contato').split(' ')[0].toLowerCase().normalize('NFD').replace(/[^a-z]/g,'')+'@'+(s.v.fantasia||'empresa').toLowerCase().normalize('NFD').replace(/[^a-z]/g,'')+'.exemplo',
+    tel:'(81) 95555-0'+s.p.slice(1), termos:true, lgpd:true, ...s.v};
+  CFG.docs.forEach(d=>{if(d.r||s.st!=='novo') v[d.id]=[d.f]});
+  const flow={novo:[],analise:['analise'],pendencia:['analise','pendencia'],aprovado:['analise','aprovado'],reprovado:['analise','reprovado']}[s.st];
+  const hist=[{d:t0,s:'novo',txt:HTX.novo}];
+  flow.forEach((x,i)=>hist.push({d:t0+(i+1)*(now-t0)/(flow.length+1.5),s:x,txt:HTX[x],m:(x==='pendencia'||x==='reprovado')?s.m:''}));
+  const n=CFG.checklist.length;
+  const check=s.st==='aprovado'?Array(n).fill(true):s.st==='novo'?Array(n).fill(false):CFG.checklist.map((_,i)=>i<2);
+  return {id:`${CFG.prefixo}-${ANO}-${s.p}`, st:s.st, d:t0, v, hist, check, cod:s.st==='aprovado'?`${CFG.codPrefixo}-${s.p}`:''};
+}
+function load(){try{const s=localStorage.getItem(KEY);if(s){const d=JSON.parse(s);if(Array.isArray(d))return d}}catch(e){}return CFG.seed.map(build)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
+let db=load();
+
+/* ---------- estado do formulário ---------- */
+let passo=0, draft={}, enviado='';
+function saveDraft(){try{localStorage.setItem(KEYD,JSON.stringify({passo,draft}))}catch(e){}}
+window.claude?.hot?.snapshot?.(()=>({passo,draft,enviado}));
+
+/* ---------- utilidades de interface ---------- */
+let tt;
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,3200)}
+function badge(st){return `<span class="badge s-${st}">${ST[st]}</span>`}
+
+/* ---------- cadastro ---------- */
+function campo(f){
+  const v=draft[f.id], id='f-'+f.id, req=f.r?' <i>*</i>':'';
+  const lab=`<label for="${id}">${esc(f.l)}${req}</label>`, grp=`<p class="lbl">${esc(f.l)}${req}</p>`;
+  let h;
+  switch(f.t){
+    case 'select': h=lab+`<select id="${id}" data-k="${f.id}"><option value="">Selecione</option>${f.o.map(o=>`<option${v===o?' selected':''}>${esc(o)}</option>`).join('')}</select>`;break;
+    case 'radio': h=grp+`<div class="opts">${f.o.map((o,i)=>`<label class="opt"><input type="radio" name="${id}" id="${id}-${i}" data-k="${f.id}" value="${esc(o)}"${v===o?' checked':''}><span>${esc(o)}</span></label>`).join('')}</div>`;break;
+    case 'checks': h=grp+`<div class="opts">${f.o.map((o,i)=>`<label class="opt"><input type="checkbox" id="${id}-${i}" data-k="${f.id}" value="${esc(o)}"${(v||[]).includes(o)?' checked':''}><span>${esc(o)}</span></label>`).join('')}</div>`;break;
+    case 'area': h=lab+`<textarea id="${id}" data-k="${f.id}" placeholder="${esc(f.ph||'')}">${esc(v||'')}</textarea>`;break;
+    case 'file': h=lab+`<div class="file"><input type="file" id="${id}" data-k="${f.id}" multiple accept=".pdf,.jpg,.jpeg,.png"><span class="files" id="n-${f.id}">${(v||[]).length?'Anexado: '+esc(v.join(', ')):''}</span></div><small>PDF, JPG ou PNG</small>`;break;
+    case 'aceite': h=`<label class="opt aceite"><input type="checkbox" id="${id}" data-k="${f.id}"${v?' checked':''}><span>${esc(f.l)}</span></label>`;break;
+    default: h=lab+`<input type="${f.t==='email'||f.t==='date'?f.t:'text'}" id="${id}" data-k="${f.id}" value="${esc(v||'')}" placeholder="${esc(f.ph||'')}"${f.m?' inputmode="numeric"':''}${f.t==='email'?' autocomplete="email"':''}>`;
+  }
+  return `<div class="fld${f.w?' w':''}" id="c-${f.id}">${h}<em class="err" id="e-${f.id}"></em></div>`;
+}
+function renderPassos(){
+  $('#passos').innerHTML=PASSOS.map((p,i)=>{
+    const cls=enviado||i<passo?'feito':i===passo?'atual':'';
+    return `<li><button type="button" class="${cls}" data-ir="${i}"${enviado||i>passo?' disabled':''}${i===passo&&!enviado?' aria-current="step"':''}><span class="n">${cls==='feito'?'✓':i+1}</span><span class="tx"><b>${p.t}</b><span>${p.d}</span></span></button></li>`}).join('');
+}
+function renderForm(){
+  renderPassos();
+  const F=$('#form');
+  if(enviado){
+    F.innerHTML=`<div class="ok-box"><div class="sel"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h2>Cadastro enviado</h2><p>Recebemos sua solicitação. Nossa equipe vai analisar os dados e documentos, e você recebe a resposta por e-mail.</p>
+      <p>Guarde seu número de protocolo:</p><div class="protocolo">${esc(enviado)}</div>
+      <div class="acoes"><a class="btn pri" href="#acompanhar" data-ver="${esc(enviado)}">Acompanhar cadastro</a><button type="button" class="btn ghost" id="b-novo">Fazer outro cadastro</button></div></div>`;
+    return;
+  }
+  const p=PASSOS[passo], ult=passo===PASSOS.length-1;
+  let corpo;
+  if(ult){
+    corpo=`<div class="rev">${PASSOS.slice(0,-1).map((q,i)=>`<section><header><h3>${q.t}</h3><button type="button" class="btn ghost sm" data-ir="${i}">Editar</button></header><dl class="kv">${q.campos.map(f=>`<dt>${esc(f.t==='aceite'?(f.id==='lgpd'?'Autorização LGPD':'Aceite dos termos'):f.l)}</dt><dd>${esc(val(draft[f.id]))}</dd>`).join('')}</dl></section>`).join('')}</div>`;
+  } else corpo=`<div class="grid">${p.campos.map(campo).join('')}</div>`;
+  F.innerHTML=`<div class="card-h"><div><div class="kick">Passo ${passo+1} de ${PASSOS.length}</div><h2>${p.t==='Revisão'?'Revise e envie':esc(p.d)}</h2>${ult?'<p>Confira se está tudo certo antes de enviar.</p>':''}</div>${passo===0?'<button type="button" class="btn ghost sm" id="b-ex">Preencher com exemplo</button>':''}</div>
+    ${corpo}
+    <div class="acoes">${passo>0?'<button type="button" class="btn ghost" id="b-volta">Voltar</button>':'<span></span>'}<button type="submit" class="btn pri">${ult?'Enviar cadastro':'Continuar'}</button></div>`;
+}
+function vazio(v){return v==null||v===''||v===false||(Array.isArray(v)&&!v.length)}
+function erro(f){
+  const v=draft[f.id];
+  if(vazio(v)) return f.r?(f.t==='aceite'?'Marque para continuar.':f.t==='file'?'Anexe o arquivo.':'Campo obrigatório.'):'';
+  if(f.m&&dig(v).length<MIN[f.m]) return 'Preencha completo.';
+  if(f.t==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return 'E-mail inválido.';
+  return '';
+}
+function valida(i){
+  let prim=null;
+  for(const f of PASSOS[i].campos){
+    const m=erro(f), c=$('#c-'+f.id), e=$('#e-'+f.id);
+    if(e){e.textContent=m;c.classList.toggle('bad',!!m)}
+    if(m&&!prim)prim=f;
+  }
+  if(prim){const el=$('#c-'+prim.id+' input,#c-'+prim.id+' select,#c-'+prim.id+' textarea');el?.focus();return false}
+  return true;
+}
+function ir(i){passo=i;saveDraft();renderForm();$('#form').scrollIntoView({block:'start',behavior:'smooth'})}
+function enviar(){
+  const n=Math.max(0,...db.map(r=>+r.id.split('-').pop()||0))+1;
+  const id=`${CFG.prefixo}-${ANO}-${String(n).padStart(4,'0')}`;
+  db.unshift({id,st:'novo',d:Date.now(),v:{...draft},hist:[{d:Date.now(),s:'novo',txt:HTX.novo}],check:CFG.checklist.map(()=>false),cod:''});
+  save();enviado=id;draft={};passo=0;saveDraft();renderForm();window.scrollTo({top:0,behavior:'smooth'});
+}
+$('#form').addEventListener('submit',e=>{
+  e.preventDefault();
+  if(passo===PASSOS.length-1){for(let i=0;i<passo;i++)if(PASSOS[i].campos.some(erro)){ir(i);setTimeout(()=>valida(i));return}enviar();return}
+  if(valida(passo))ir(passo+1);
+});
+const onField=e=>{
+  const k=e.target.dataset.k;if(!k)return;const f=FLD[k];
+  if(f.t==='checks')draft[k]=[...document.querySelectorAll(`[data-k="${k}"]:checked`)].map(x=>x.value);
+  else if(f.t==='aceite')draft[k]=e.target.checked;
+  else if(f.t==='file'){draft[k]=[...e.target.files].map(x=>x.name);$('#n-'+k).textContent=draft[k].length?'Anexado: '+draft[k].join(', '):''}
+  else{if(f.m){const a=e.target.value,b=MASK[f.m](dig(a));if(a!==b)e.target.value=b}draft[k]=e.target.value}
+  const c=$('#c-'+k);if(c?.classList.contains('bad')){c.classList.remove('bad');$('#e-'+k).textContent=''}
+  saveDraft();
+};
+$('#form').addEventListener('input',onField);
+$('#form').addEventListener('change',e=>{if(e.target.type==='file')onField(e)});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-ir]');if(b&&!b.disabled){ir(+b.dataset.ir);return}
+  if(e.target.closest('#b-volta')){ir(passo-1);return}
+  if(e.target.closest('#b-ex')){draft=structuredClone(CFG.exemplo);saveDraft();renderForm();toast('Formulário preenchido com dados de exemplo.');return}
+  if(e.target.closest('#b-novo')){enviado='';renderForm();return}
+  const v=e.target.closest('[data-ver]');if(v){$('#q-prot').value=v.dataset.ver;setTimeout(()=>consultar(v.dataset.ver))}
+});
+
+/* ---------- acompanhar ---------- */
+function achar(q){q=String(q).trim().toUpperCase();const d=dig(q);return db.find(r=>r.id===q||(d.length===14&&dig(r.v.cnpj)===d))}
+function trilha(r){
+  const c={pendencia:'var(--amber)',aprovado:'var(--green)',reprovado:'var(--red)'}[r.st]||'var(--blue)';
+  const ult=r.hist[r.hist.length-1];
+  const fim=r.st==='aprovado'||r.st==='reprovado';
+  const em=r.hist.find(h=>h.s==='analise');
+  return `<div class="trilha" style="--c:${c}">
+    <div class="f"><b>Enviado</b>${fmtD(r.d)}</div>
+    <div class="${r.st!=='novo'?'f':''}"><b>${r.st==='pendencia'?'Pendência':'Em análise'}</b>${em?fmtD(em.d):'aguardando'}</div>
+    <div class="${fim?'f':''}"><b>${fim?ST[r.st]:'Resultado'}</b>${fim?fmtD(ult.d):'—'}</div></div>`;
+}
+function consultar(q){
+  const R=$('#res');
+  if(!q.trim()){R.innerHTML='';return}
+  const r=achar(q);
+  if(!r){R.innerHTML=`<div class="card"><h2 style="font-size:20px">Não encontramos esse cadastro</h2><p class="lead" style="margin-bottom:0">Confira o número do protocolo (ex.: ${CFG.prefixo}-${ANO}-${CFG.seed[3].p}) ou digite o CNPJ completo.</p></div>`;return}
+  const ult=[...r.hist].reverse().find(h=>h.m)?.m||'';
+  const msg={
+    novo:`<div class="aviso s-novo"><h3>Na fila de análise</h3><p>Recebemos seu cadastro. Ele será analisado pela nossa equipe e você recebe a resposta por e-mail.</p></div>`,
+    analise:`<div class="aviso s-analise"><h3>Em análise</h3><p>Nossa equipe está conferindo seus dados e documentos.</p></div>`,
+    pendencia:`<div class="aviso s-pendencia"><h3>Precisamos de um ajuste</h3><p>${esc(ult)}</p>
+      <div class="fld" style="margin-top:14px"><label for="up-pend">Enviar documento corrigido</label><div class="file"><input type="file" id="up-pend" multiple accept=".pdf,.jpg,.jpeg,.png"></div></div>
+      <div class="acoes" style="border:0;padding-top:0;margin-top:14px"><span></span><button type="button" class="btn pri" id="b-reenv" data-id="${esc(r.id)}">Reenviar para análise</button></div></div>`,
+    aprovado:`<div class="aviso s-aprovado"><h3>Cadastro aprovado</h3><p>Seu código: <span class="cod">${esc(r.cod)}</span></p><p>${esc(CFG.aprovadoMsg)}</p></div>`,
+    reprovado:`<div class="aviso s-reprovado"><h3>Cadastro não aprovado</h3><p>${esc(ult||'Seu cadastro não foi aprovado neste momento.')}</p><p>Se tiver dúvidas, responda o e-mail de retorno da nossa equipe.</p></div>`
+  }[r.st];
+  R.innerHTML=`<div class="card"><div class="card-h" style="margin-bottom:0"><div><div class="kick">${esc(r.id)}</div><h2>${esc(r.v.fantasia||r.v.razao)}</h2><p>${esc(r.v.razao)} · CNPJ ${esc(r.v.cnpj)}</p></div>${badge(r.st)}</div>${trilha(r)}${msg}</div>`;
+}
+$('#f-busca').addEventListener('submit',e=>{e.preventDefault();consultar($('#q-prot').value)});
+$('#res').addEventListener('click',e=>{
+  const b=e.target.closest('#b-reenv');if(!b)return;
+  const fs=[...($('#up-pend').files||[])].map(x=>x.name);
+  if(!fs.length){toast('Anexe o documento corrigido antes de reenviar.');return}
+  const r=db.find(x=>x.id===b.dataset.id);
+  r.st='analise';r.hist.push({d:Date.now(),s:'analise',txt:'Revendedor enviou novos documentos: '+fs.join(', ')});
+  (r.v.d_extra=r.v.d_extra||[]).push(...fs);
+  save();consultar(r.id);toast('Documentos enviados. O cadastro voltou para análise.');
+});
+function renderExemplos(){
+  const pick=['pendencia','aprovado','analise'].map(s=>db.find(r=>r.st===s)).filter(Boolean);
+  $('#exemplos').innerHTML=pick.length?'Exemplos para testar: '+pick.map(r=>`<button type="button" class="chip" data-ver="${esc(r.id)}">${esc(r.id)}</button>`).join(''):'';
+}
+
+/* ---------- painel ---------- */
+let filtro='todos', aberto=null;
+const ACOES={
+  novo:[{k:'analise',l:'Iniciar análise',c:'pri'}],
+  analise:[{k:'aprovado',l:'Aprovar',c:'ok'},{k:'pendencia',l:'Solicitar ajuste',c:'warn',ask:1},{k:'reprovado',l:'Reprovar',c:'bad',ask:1}],
+  pendencia:[{k:'analise',l:'Retomar análise',c:'pri'},{k:'reprovado',l:'Reprovar',c:'bad',ask:1}],
+  aprovado:[{k:'analise',l:'Reabrir análise',c:'ghost'}],
+  reprovado:[{k:'analise',l:'Reabrir análise',c:'ghost'}]
+};
+function lista(){
+  const q=$('#q-adm').value.trim().toLowerCase(), qd=dig(q);
+  return db.filter(r=>(filtro==='todos'||r.st===filtro)&&(!q||[r.id,r.v.razao,r.v.fantasia,r.v.cidade,r.v.uf].join(' ').toLowerCase().includes(q)||(qd.length>3&&dig(r.v.cnpj).includes(qd)))).sort((a,b)=>b.d-a.d);
+}
+function renderPainel(){
+  const cont=s=>s==='todos'?db.length:db.filter(r=>r.st===s).length;
+  $('#filtros').innerHTML=['todos',...Object.keys(ST)].map(s=>`<button type="button" data-f="${s}" aria-pressed="${filtro===s}">${s==='todos'?'Todas':ST[s]} <b>${cont(s)}</b></button>`).join('');
+  const L=lista(), tb=$('#lista tbody');
+  tb.innerHTML=L.length?L.map(r=>`<tr data-id="${esc(r.id)}" tabindex="0"><td class="pr">${esc(r.id)}</td><td><b>${esc(r.v.fantasia||r.v.razao)}</b><span class="sub">${esc(r.v.cidade)}/${esc(r.v.uf)} · ${esc(val(r.v[CFG.extra]))}</span></td><td>${fmt(r.d)}</td><td>${badge(r.st)}</td></tr>`).join('')
+    :`<tr><td colspan="4" class="vazio">Nenhuma solicitação neste filtro.</td></tr>`;
+}
+$('#filtros').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){filtro=b.dataset.f;renderPainel()}});
+$('#q-adm').addEventListener('input',renderPainel);
+$('#lista').addEventListener('click',e=>{const tr=e.target.closest('tr[data-id]');if(tr)abrir(tr.dataset.id)});
+$('#lista').addEventListener('keydown',e=>{const tr=e.target.closest('tr[data-id]');if(tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();abrir(tr.dataset.id)}});
+
+function abrir(id){aberto=id;renderGaveta();$('#fundo').hidden=false;$('#gaveta').hidden=false;$('#gaveta .x')?.focus()}
+function fechar(){const id=aberto;aberto=null;$('#fundo').hidden=true;$('#gaveta').hidden=true;document.querySelector(`#lista tr[data-id="${CSS.escape(id||'')}"]`)?.focus()}
+function renderGaveta(){
+  const r=db.find(x=>x.id===aberto);if(!r)return fechar();
+  const secao=(p)=>`<div><h3>${p.t==='Empresa'?'Empresa':p.t==='Contato'?'Responsável e contato':esc(p.t)}</h3><dl class="kv">${p.campos.map(f=>`<dt>${esc(f.l)}</dt><dd>${esc(val(r.v[f.id]))}</dd>`).join('')}</dl></div>`;
+  const docs=CFG.docs.map(d=>{const a=r.v[d.id]||[];return `<li class="${a.length?'':'falta'}"><b>${esc(d.l)}</b><span>${a.length?esc(a.join(', ')):(d.r?'Não enviado':'Opcional · não enviado')}</span></li>`}).join('')
+    +((r.v.d_extra||[]).length?`<li><b>Enviados após ajuste</b><span>${esc(r.v.d_extra.join(', '))}</span></li>`:'');
+  const cores={novo:'var(--grey)',analise:'var(--lilas)',pendencia:'var(--amber)',aprovado:'var(--green)',reprovado:'var(--red)'};
+  $('#gaveta').innerHTML=`<div class="g-h"><div><h2>${esc(r.v.fantasia||r.v.razao)}</h2><p><span>${esc(r.id)}</span>${badge(r.st)}${r.cod?`<span>Código ${esc(r.cod)}</span>`:''}</p></div><button type="button" class="x" aria-label="Fechar">×</button></div>
+  <div class="g-b">
+    <div><h3>Checklist de análise</h3><div class="chk">${CFG.checklist.map((c,i)=>`<label><input type="checkbox" data-ck="${i}"${r.check[i]?' checked':''}${r.st==='novo'?' disabled':''}> ${esc(c)}</label>`).join('')}</div>${r.st==='novo'?'<p class="nota">Inicie a análise para marcar o checklist.</p>':''}</div>
+    ${PASSOS.slice(0,3).map(secao).join('')}
+    <div><h3>Documentos</h3><ul class="docs">${docs}</ul></div>
+    <div><h3>Histórico</h3><ol class="hist">${[...r.hist].reverse().map(h=>`<li style="--c:${cores[h.s]}"><b>${esc(h.txt)}</b><time>${fmt(h.d)}</time>${h.m?`<q>${esc(h.m)}</q>`:''}</li>`).join('')}</ol></div>
+  </div>
+  <div class="g-f">${ACOES[r.st].map(a=>`<button type="button" class="btn ${a.c}" data-ac="${a.k}">${a.l}</button>`).join('')}</div>`;
+}
+$('#fundo').addEventListener('click',fechar);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&aberto&&!$('#dlg').open)fechar()});
+$('#gaveta').addEventListener('click',e=>{
+  if(e.target.closest('.x'))return fechar();
+  const b=e.target.closest('[data-ac]');if(!b)return;
+  const r=db.find(x=>x.id===aberto), a=ACOES[r.st].find(x=>x.k===b.dataset.ac);
+  const falta=CFG.checklist.filter((_,i)=>!r.check[i]);
+  const T={aprovado:['Aprovar cadastro',`${r.v.razao} passa a ser revendedor e recebe um código. O revendedor é avisado por e-mail.`,'Observação interna (opcional)'],
+    pendencia:['Solicitar ajuste','O revendedor recebe esta mensagem por e-mail e na tela de acompanhamento.','O que o revendedor precisa corrigir?'],
+    reprovado:['Reprovar cadastro','O revendedor recebe o motivo por e-mail e na tela de acompanhamento.','Motivo da reprovação'],
+    analise:[a.l,'O cadastro volta para análise.','Observação (opcional)']}[a.k];
+  if(a.k==='analise'&&r.st==='novo')return agir(r,a.k,'');
+  pedir({t:T[0],p:T[1],l:T[2],obrig:!!a.ask,w:a.k==='aprovado'&&falta.length?`Itens do checklist ainda não marcados: ${falta.join('; ')}.`:''},m=>agir(r,a.k,m));
+});
+$('#gaveta').addEventListener('change',e=>{const c=e.target.closest('[data-ck]');if(!c)return;const r=db.find(x=>x.id===aberto);r.check[+c.dataset.ck]=c.checked;save()});
+function agir(r,k,m){
+  r.st=k;
+  let txt=HTX[k];
+  if(k==='analise'&&r.hist.length>1)txt='Análise retomada pela equipe';
+  if(k==='reprovado')r.cod='';
+  if(k==='aprovado'&&!r.cod)r.cod=`${CFG.codPrefixo}-${r.id.split('-').pop()}`;
+  r.hist.push({d:Date.now(),s:k,txt,m});
+  save();renderGaveta();renderPainel();renderExemplos();
+  toast({analise:'Cadastro em análise.',aprovado:'Cadastro aprovado. Revendedor notificado (simulado).',pendencia:'Ajuste solicitado ao revendedor.',reprovado:'Cadastro reprovado.'}[k]);
+}
+let cbDlg=null, obrigDlg=false;
+function pedir(o,cb){
+  $('#dlg-t').textContent=o.t;$('#dlg-p').textContent=o.p;$('#dlg-l').textContent=o.l;$('#dlg-w').textContent=o.w||'';
+  $('#dlg-campo').hidden=!o.l;$('#dlg-m').value='';$('#dlg-e').textContent='';
+  cbDlg=cb;obrigDlg=o.obrig;$('#dlg').showModal();if(o.l)$('#dlg-m').focus();
+}
+$('#dlg-ok').addEventListener('click',e=>{if(obrigDlg&&!$('#dlg-m').value.trim()){e.preventDefault();$('#dlg-e').textContent='Escreva o motivo para continuar.';$('#dlg-m').focus()}});
+$('#dlg').addEventListener('close',()=>{if($('#dlg').returnValue==='ok'&&cbDlg)cbDlg($('#dlg-m').value.trim());cbDlg=null;$('#dlg').returnValue=''});
+$('#b-reset').addEventListener('click',()=>pedir({t:'Restaurar dados de exemplo',p:'As solicitações voltam ao estado inicial. Cadastros feitos nesta demonstração serão apagados.',l:''},()=>{db=CFG.seed.map(build);save();filtro='todos';renderPainel();renderExemplos();toast('Dados de exemplo restaurados.')}));
+
+addEventListener('claude:export',e=>e.detail.setRows('#lista',db.map(r=>({Protocolo:r.id,Empresa:r.v.razao,'Nome fantasia':r.v.fantasia,CNPJ:r.v.cnpj,Cidade:`${r.v.cidade}/${r.v.uf}`,'Enviado em':fmt(r.d),Status:ST[r.st],Código:r.cod}))));
+
+/* ---------- rotas ---------- */
+const VIEWS=['cadastro','acompanhar','painel'];
+function rota(){
+  const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'cadastro';
+  document.querySelectorAll('[data-view]').forEach(s=>s.classList.toggle('on',s.dataset.view===v));
+  document.querySelectorAll('[data-nav]').forEach(a=>a.toggleAttribute('aria-current',a.dataset.nav===v));
+  if(v!=='painel'&&aberto)fechar();
+  if(v==='painel')renderPainel();
+  if(v==='acompanhar'){renderExemplos();if($('#q-prot').value)consultar($('#q-prot').value)}
+  if(v==='cadastro')renderForm();
+}
+addEventListener('hashchange',rota);
+
+/* ---------- início ---------- */
+function start(d){
+  $('#t-portal').textContent=CFG.portal;$('#t-h1').textContent=CFG.h1;$('#t-intro').textContent=CFG.intro;
+  const tile=`<svg xmlns="http://www.w3.org/2000/svg" width="220" height="180" viewBox="0 0 220 180"><g fill="none" stroke="#1F2C5E" stroke-width="4"><path d="M40 20h35v75l65 38-15 25-85-48z M85 62l30 18 30-18v65h-22v-28l-8 6-30-18z"/></g></svg>`;
+  $('#hero').style.backgroundImage=`url("data:image/svg+xml,${encodeURIComponent(tile)}")`;
+  if(d&&d.draft){passo=d.passo|0;draft=d.draft;enviado=d.enviado||''}
+  else{try{const s=JSON.parse(localStorage.getItem(KEYD)||'null');if(s&&s.draft){passo=s.passo|0;draft=s.draft}}catch(e){}}
+  rota();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
